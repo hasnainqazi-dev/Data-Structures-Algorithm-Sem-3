@@ -1,97 +1,89 @@
 #include<iostream>
-#include<list>
 using namespace std;
 
-class ListGraph
+struct BSTNode
 {
-public:
-    int V;
-    list<pair<int, int>>* adj;
-    ListGraph(int V)
-    {
-        this->V = V;
-        adj = new list<pair<int, int>>[V];
-    }
-    void addEdge(int u, int v, int w)
-    {
-        adj[u].push_back(make_pair(v, w));
-        adj[v].push_back(make_pair(u, w));
-    }
-    ~ListGraph()
-    {
-        delete[] adj;
-    }
+    int data;
+    BSTNode* left;
+    BSTNode* right;
 };
-void BFS(ListGraph& g, int start)
+BSTNode* CreateNode(int value)
 {
-    bool* visited = new bool[g.V];
-    for (int i = 0; i < g.V; i++)
-        visited[i] = false;
-    list<int> q;           
-    visited[start] = true;
-    q.push_back(start);
-    while (!q.empty())
-    {
-        int u = q.front();
-        q.pop_front();
-        cout << char('A' + u) << " ";
+    BSTNode* newNode = new BSTNode;
 
-        for (pair<int, int> p : g.adj[u])
-        {
-            int v = p.first;
-            if (!visited[v])
-            {
-                visited[v] = true;
-                q.push_back(v);
-            }
-        }
-    }
-    cout << endl;
-    delete[] visited;
+    newNode->data=value;
+    newNode->left=NULL;
+    newNode->right=NULL;
+
+    return newNode;
 }
-void DFSUtil(ListGraph& g, int u, bool visited[])
-{
-    visited[u] = true;
-    cout << char('A' + u) << " ";
 
-    for (pair<int, int> p : g.adj[u])
+BSTNode* Insert(BSTNode* root, int value)
+{
+    if (root==NULL)
     {
-        int v = p.first;
-        if (!visited[v])
-            DFSUtil(g, v, visited);
+        return CreateNode(value);
+    }
+    else if(value<root->data)
+    {
+        root->left=Insert(root->left, value);
+    }
+    else if (value>root->data)
+    {
+        root->right=Insert(root->right, value);
+    }
+    return root;
+}
+void Preorder(BSTNode* root)
+{
+    if (root!=NULL)
+    {
+        cout << root->data << " ";
+        Preorder(root->left);
+        Preorder(root->right);
     }
 }
-void DFS(ListGraph& g, int start)
+void Inorder(BSTNode* root)
 {
-    bool* visited = new bool[g.V];
-    for (int i = 0; i < g.V; i++)
-        visited[i] = false;
-
-    DFSUtil(g, start, visited);
-    cout << endl;
-    delete[] visited;
+    if (root!=NULL)
+    {
+        Inorder(root->left);
+        cout << root->data << " ";
+        Inorder(root->right);
+    }
 }
-
+void Postorder(BSTNode* root)
+{
+    if (root!=NULL)
+    {
+        Postorder(root->left);
+        Postorder(root->right);
+        cout << root->data << " ";
+    }
+}
 int main()
 {
-    ListGraph graph(6);
+    BSTNode* root=NULL;
+    int n, value;
+    cout<<"Enter number of nodes: ";
+    cin>>n;
 
-    graph.addEdge(0, 1, 3);   
-    graph.addEdge(0, 3, 3);   
-    graph.addEdge(0, 5, 6);  
-    graph.addEdge(1, 3, 1);   
-    graph.addEdge(1, 4, 3);  
-    graph.addEdge(2, 4, 2);  
-    graph.addEdge(2, 5, 3);   
-    graph.addEdge(3, 4, 1);  
-    graph.addEdge(3, 5, 2);  
-    graph.addEdge(4, 5, 5);   
+    for (int i=0; i<n; i++)
+    {
+        cout<<"Enter value: ";
+        cin>>value;
+        root=Insert(root, value);
+    }
 
-    cout << "--- Graph Traversals ---" << endl << endl;
-    cout << "BFS Traversal starting from A: ";
-    BFS(graph, 0);
-    cout << endl << "DFS Traversal starting from A: ";
-    DFS(graph, 0);
+    cout<<"\nPreorder Traversal:"<<endl;
+    Preorder(root);
+
+    cout<<"\n\nInorder Traversal:"<<endl;
+    Inorder(root);
+
+    cout<<"\n\nPostorder Traversal:"<<endl;
+    Postorder(root);
+    cout<<endl;
 
     return 0;
 }
